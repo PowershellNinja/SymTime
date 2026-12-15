@@ -86,6 +86,11 @@ derived with `shifted` lies on the same timeline. A timestamp is an offset from
 an epoch. Offsets are elapsed amounts counted from 0: `at(years=25)` means
 "25 years after", not "in year 25".
 
+Root epochs are identified by their name: `Epoch("Q-Day")` created twice, or
+loaded from a file, is the same epoch. Give unrelated timelines different
+names. When you combine data from several sources, a prefix such as
+`"echoes/Q-Day"` keeps them apart.
+
 ```python
 from symtime import Epoch, UnrelatedEpochsError
 
@@ -138,8 +143,8 @@ timestamps valid when you learn something new.
 
 ## Storing values
 
-`str()` gives canonical text, which `parse` reads back exactly. Each value has
-exactly one canonical string:
+`str()` gives canonical text, which `parse` reads back exactly. Each duration
+has exactly one canonical string:
 
 ```
 [+-]Y:MM:DD:hh:mm:ss.nnnnnnnnn
@@ -159,6 +164,16 @@ assert Duration.parse(str(d)) == d
 text = str(founding.at(years=2))
 assert text == "+2:00:00:00:00:00.000000000@Founding"
 assert Timestamp.parse(text, [q_day, founding]) == q_day.at(years=25)
+```
+
+A timestamp's canonical text is unique for its epoch, not for the point in
+time: the same point written against another epoch gives a different string.
+Rebase first if you need one string per point.
+
+```python
+assert str(q_day.at(years=25)) == "+25:00:00:00:00:00.000000000@Q-Day"
+assert q_day.at(years=25) == founding.at(years=2)  # same point, different text
+assert str(founding.at(years=2).rebase(q_day)) == str(q_day.at(years=25))
 ```
 
 Epochs and links are stored as JSON. Offsets are canonical text, never JSON

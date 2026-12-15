@@ -90,7 +90,7 @@ Other required capabilities:
 
 An arbitrary, named temporal reference point.
 
-- **Root epoch:** `Epoch(name)`. Root epochs are identified by name: two `Epoch("Q-Day")` objects are the same epoch.
+- **Root epoch:** `Epoch(name)`. Root epochs are identified by name: two `Epoch("Q-Day")` objects are the same epoch. This keeps saved text and JSON readable, and an epoch created again by name matches itself after loading. The cost: unrelated timelines must use different names; the README says so.
 - **Derived epoch:** `epoch.shifted(name, duration)` creates an epoch on the same timeline as its parent.
 - An epoch's identity is its name, its root and its offset from that root.
 - Two epochs are **related** if they share a root. This relation is intrinsic and never changes.
@@ -162,6 +162,8 @@ Duration: `[+-]Y:MM:DD:hh:mm:ss.nnnnnnnnn`
 | 25y 3mo 12d 4h 5m 6s 7ns | `+25:03:12:04:05:06.000000007` |
 
 Timestamp: `<duration text>@<epoch name>`, for example `+25:03:12:00:00:00.000000000@Q-Day`. Parsing splits at the first `@`, since duration text never contains one.
+
+A timestamp's canonical text is unique relative to its epoch, not per point in time: equal timestamps on different epochs of one timeline have different strings. Rebasing to a chosen epoch gives one string per point.
 
 Design notes:
 

@@ -153,6 +153,7 @@ Duration: `[+-]Y:MM:DD:hh:mm:ss.nnnnnnnnn`
 - The other fields have fixed widths of 2 digits and count elapsed amounts from 0: months 00-11, days 00-29, hours 00-23, minutes 00-59, seconds 00-59.
 - The fraction always has exactly 9 digits (nanoseconds).
 - Each value has exactly one canonical string. The parser is strict and rejects anything else.
+- Values themselves are unbounded, but CPython refuses to convert integers of more than 4,300 digits to or from text (`sys.set_int_max_str_digits`). Text, and therefore JSON, inherits that limit (about 10^4280 years); raising it is left to the application.
 
 | Value | Canonical text |
 |---|---|

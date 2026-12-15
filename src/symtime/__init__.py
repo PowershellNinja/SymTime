@@ -2,6 +2,7 @@
 
 from symtime._duration import Decomposition, Duration
 from symtime._errors import InconsistentLinkError, InexactError, UnrelatedEpochsError
+from symtime._format import Era
 from symtime._graph import EpochGraph
 from symtime._json import dump_epochs, load_epochs
 from symtime._timeline import Epoch, Timestamp
@@ -15,6 +16,7 @@ __all__ = [
     "Duration",
     "Epoch",
     "EpochGraph",
+    "Era",
     "InconsistentLinkError",
     "InexactError",
     "Timestamp",

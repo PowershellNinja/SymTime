@@ -5,6 +5,7 @@ from typing import final, overload
 
 from symtime._duration import Duration, Number
 from symtime._errors import UnrelatedEpochsError
+from symtime._format import Era
 
 
 @final
@@ -157,6 +158,10 @@ class Timestamp:
 
     def __str__(self) -> str:
         return f"{self._offset}@{self._epoch.name}"
+
+    def format(self, pattern: str, era: Era | None = None) -> str:
+        """Human-readable text of the offset from the epoch; see ``Duration.format``."""
+        return self._offset.format(pattern, era)
 
     def __repr__(self) -> str:
         return f"Timestamp({self._epoch!r}, {self._offset!r})"

@@ -7,6 +7,7 @@ from fractions import Fraction
 from typing import Literal, TypeIs, final, overload
 
 from symtime._errors import InexactError
+from symtime._format import Era, render
 from symtime._units import DEFAULT_UNITS, Unit
 
 type Number = int | Fraction
@@ -161,6 +162,17 @@ class Duration:
             f"{d[Unit.HOUR]:02d}:{d[Unit.MINUTE]:02d}:{d[Unit.SECOND]:02d}."
             f"{d[Unit.NANOSECOND]:09d}"
         )
+
+    def format(self, pattern: str, era: Era | None = None) -> str:
+        """Human-readable text. Not lossless; use ``str()`` to store a value.
+
+        Directives: ``%Y %m %d`` years, months and days elapsed (from 0);
+        ``%1Y %1m %1d`` the same counted from 1; ``%H %M %S`` hours, minutes,
+        seconds; ``%f`` nanoseconds (9 digits); ``%s`` ``-`` when negative;
+        ``%E`` the era label; ``%%`` a literal ``%``. A negative value needs
+        ``%s`` or ``%E``.
+        """
+        return render(self.decompose(), pattern, era)
 
     # Arithmetic
 

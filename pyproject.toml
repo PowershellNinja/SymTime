@@ -9,7 +9,7 @@ description = "Exact, epoch-independent time arithmetic with fixed-length units 
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Raphael" }]
+authors = [{ name = "PowershellNinja" }]
 requires-python = ">=3.13"
 dependencies = []
 keywords = ["time", "duration", "epoch", "calendar", "arithmetic"]

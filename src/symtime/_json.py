@@ -41,8 +41,13 @@ def dump_epochs(epochs: Iterable[Epoch], graph: EpochGraph | None = None) -> str
         collect(b)
 
     def depth(name: str) -> int:
+        # A loop, not recursion: chains may be deeper than the recursion limit.
+        steps = 0
         parent = entries[name][1]
-        return 0 if parent is None else 1 + depth(parent)
+        while parent is not None:
+            steps += 1
+            parent = entries[parent][1]
+        return steps
 
     ordered = sorted(entries, key=lambda name: (depth(name), name))
     document = {

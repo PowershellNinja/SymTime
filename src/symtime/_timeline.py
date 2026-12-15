@@ -88,9 +88,13 @@ class Epoch:
         return hash(self._key())
 
     def __repr__(self) -> str:
-        if self._parent is None:
-            return f"Epoch({self._name!r})"
-        return f"{self._parent!r}.shifted({self._name!r}, {self._offset!r})"
+        # A loop, not recursion: chains may be deeper than the recursion limit.
+        shifts = []
+        epoch = self
+        while epoch._parent is not None:
+            shifts.append(f".shifted({epoch._name!r}, {epoch._offset!r})")
+            epoch = epoch._parent
+        return f"Epoch({epoch._name!r})" + "".join(reversed(shifts))
 
 
 @final

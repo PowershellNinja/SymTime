@@ -45,7 +45,7 @@ def test_parse_reads_canonical_text(duration: Duration, text: str) -> None:
         "+0:00:00:00:00:00",  # fraction missing
         "+0:00:00:00:00:00.000000000\n",  # trailing newline
         " +0:00:00:00:00:00.000000000",  # leading space
-        "+٣:00:00:00:00:00.000000000",  # non-ASCII digit
+        "+\u0663:00:00:00:00:00.000000000",  # non-ASCII digit
         "+0025-03-12T04:05:06",  # ISO 8601 shape
         "",
     ],

@@ -36,6 +36,9 @@ path = "src/symtime/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/symtime"]
 
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE", "SPEC.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--strict-config"]

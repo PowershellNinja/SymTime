@@ -2,6 +2,7 @@
 
 from symtime._duration import Decomposition, Duration
 from symtime._errors import InconsistentLinkError, InexactError, UnrelatedEpochsError
+from symtime._timeline import Epoch, Timestamp
 from symtime._units import DEFAULT_UNITS, Unit
 
 __version__ = "0.1.0"
@@ -10,8 +11,10 @@ __all__ = [
     "DEFAULT_UNITS",
     "Decomposition",
     "Duration",
+    "Epoch",
     "InconsistentLinkError",
     "InexactError",
+    "Timestamp",
     "Unit",
     "UnrelatedEpochsError",
 ]

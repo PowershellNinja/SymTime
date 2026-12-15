@@ -17,8 +17,9 @@ type _Entry = tuple[str, str | None, Duration]
 def dump_epochs(epochs: Iterable[Epoch], graph: EpochGraph | None = None) -> str:
     """Serialize epochs, their ancestors, and the epochs and links of ``graph``.
 
-    The output depends only on the epochs and links, not on the order they
-    were given in. Offsets are canonical duration text, never JSON numbers.
+    The output depends only on the epochs and the links the graph recorded,
+    not on the order they were given or linked in. Offsets are canonical
+    duration text, never JSON numbers.
     """
     graph = EpochGraph() if graph is None else graph
     entries: dict[str, _Entry] = {}
@@ -47,8 +48,12 @@ def dump_epochs(epochs: Iterable[Epoch], graph: EpochGraph | None = None) -> str
     document = {
         "format": FORMAT,
         "epochs": [_epoch_json(entries[name]) for name in ordered],
+        # Sorted, so graphs holding the same links write the same text.
         "links": [
-            {"from": a.name, "to": b.name, "offset": str(offset)} for a, b, offset in graph.links
+            {"from": a.name, "to": b.name, "offset": str(offset)}
+            for a, b, offset in sorted(
+                graph.links, key=lambda link: (link[0].name, link[1].name, link[2])
+            )
         ],
     }
     return json.dumps(document, indent=2)

@@ -48,6 +48,14 @@ class TestDump:
     def test_output_does_not_depend_on_input_order(self) -> None:
         assert dump_epochs([LATER, DEPARTURE, Q_DAY]) == dump_epochs([Q_DAY, LATER, DEPARTURE])
 
+    def test_output_does_not_depend_on_link_order(self) -> None:
+        third = Epoch("Third")
+        one = GRAPH.link(Q_DAY, third, Duration(days=1))
+        other = EpochGraph().link(Q_DAY, third, Duration(days=1)).link(
+            Q_DAY, DEPARTURE, Duration(years=-5)
+        )
+        assert dump_epochs([Q_DAY], one) == dump_epochs([Q_DAY], other)
+
     def test_two_different_epochs_with_one_name_are_rejected(self) -> None:
         twin = DEPARTURE.shifted("Founding", Duration(days=1))
         with pytest.raises(ValueError):

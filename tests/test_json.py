@@ -1,4 +1,5 @@
 import json
+import sys
 
 import pytest
 
@@ -86,6 +87,13 @@ class TestRoundTrip:
         text = dump_epochs([LATER], GRAPH)
         epochs, graph = load_epochs(text)
         assert dump_epochs(epochs.values(), graph) == text
+
+    def test_chains_deeper_than_the_recursion_limit(self) -> None:
+        epoch = Q_DAY
+        for i in range(sys.getrecursionlimit() + 100):
+            epoch = epoch.shifted(f"E{i}", Duration(days=1))
+        epochs, _ = load_epochs(dump_epochs([epoch]))
+        assert epochs[epoch.name] == epoch
 
     def test_offsets_beyond_float_precision_are_exact(self) -> None:
         far = Q_DAY.shifted("Far", Duration(years=10**30, nanoseconds=1))

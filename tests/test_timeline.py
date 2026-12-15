@@ -1,4 +1,5 @@
 import operator
+import sys
 from collections.abc import Callable
 
 import pytest
@@ -49,6 +50,15 @@ class TestEpoch:
     def test_shift_requires_a_duration(self) -> None:
         with pytest.raises(TypeError):
             Q_DAY.shifted("Founding", 5)  # type: ignore[arg-type]
+
+    def test_repr_of_a_chain_deeper_than_the_recursion_limit(self) -> None:
+        depth = sys.getrecursionlimit() + 100
+        epoch = Q_DAY
+        for i in range(depth):
+            epoch = epoch.shifted(f"E{i}", Duration(days=1))
+        text = repr(epoch)
+        assert text.startswith("Epoch('Q-Day').shifted('E0', Duration(days=1))")
+        assert text.count(".shifted(") == depth
 
     def test_repr(self) -> None:
         assert repr(Q_DAY) == "Epoch('Q-Day')"

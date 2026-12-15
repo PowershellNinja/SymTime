@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "symtime"
+dynamic = ["version"]
+description = "Exact, epoch-independent time arithmetic with fixed-length units (30-day months, 360-day years)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Raphael" }]
+requires-python = ">=3.13"
+dependencies = []
+keywords = ["time", "duration", "epoch", "calendar", "arithmetic"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/PowershellNinja/SymTime"
+Issues = "https://github.com/PowershellNinja/SymTime/issues"
+
+[dependency-groups]
+dev = ["pytest", "hypothesis", "mypy", "ruff"]
+
+[tool.hatch.version]
+path = "src/symtime/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/symtime"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+xfail_strict = true
+
+[tool.mypy]
+strict = true
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]

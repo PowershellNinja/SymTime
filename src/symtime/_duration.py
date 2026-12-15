@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
@@ -9,6 +10,19 @@ from symtime._errors import InexactError
 from symtime._units import DEFAULT_UNITS, Unit
 
 type Number = int | Fraction
+
+# [0-9] rather than \d, which also matches non-ASCII digits.
+_CANONICAL = re.compile(
+    r"([+-])(0|[1-9][0-9]*):([0-9]{2}):([0-9]{2}):([0-9]{2}):([0-9]{2}):([0-9]{2})\.([0-9]{9})"
+)
+# Each canonical field with the number of it that makes one of the next larger unit.
+_CANONICAL_FIELDS = (
+    (Unit.MONTH, 12),
+    (Unit.DAY, 30),
+    (Unit.HOUR, 24),
+    (Unit.MINUTE, 60),
+    (Unit.SECOND, 60),
+)
 
 
 def _is_int(value: object) -> TypeIs[int]:
@@ -114,6 +128,39 @@ class Duration:
             quantity, rest = divmod(rest, unit.nanoseconds)
             parts.append((unit, quantity))
         return Decomposition(-1 if self._ns < 0 else 1, tuple(parts))
+
+    # Canonical text
+
+    @classmethod
+    def parse(cls, text: str) -> Duration:
+        """Read canonical text, ``[+-]Y:MM:DD:hh:mm:ss.nnnnnnnnn``. Anything else is rejected."""
+        if not isinstance(text, str):
+            raise TypeError(f"expected str, not {type(text).__name__}")
+        match = _CANONICAL.fullmatch(text)
+        if match is None:
+            raise ValueError(f"not canonical duration text: {text!r}")
+        sign, years, *fields, fraction = match.groups()
+        total = int(years) * Unit.YEAR.nanoseconds + int(fraction)
+        for (unit, limit), field in zip(_CANONICAL_FIELDS, fields, strict=True):
+            quantity = int(field)
+            if quantity >= limit:
+                raise ValueError(f"{unit.keyword} out of range in {text!r}")
+            total += quantity * unit.nanoseconds
+        if sign == "-":
+            if total == 0:
+                raise ValueError(f"zero is written with '+': {text!r}")
+            total = -total
+        return cls._of(total)
+
+    def __str__(self) -> str:
+        """Canonical text: ``[+-]Y:MM:DD:hh:mm:ss.nnnnnnnnn``, one string per value."""
+        d = self.decompose()
+        sign = "-" if d.sign < 0 else "+"
+        return (
+            f"{sign}{d[Unit.YEAR]}:{d[Unit.MONTH]:02d}:{d[Unit.DAY]:02d}:"
+            f"{d[Unit.HOUR]:02d}:{d[Unit.MINUTE]:02d}:{d[Unit.SECOND]:02d}."
+            f"{d[Unit.NANOSECOND]:09d}"
+        )
 
     # Arithmetic
 
@@ -224,3 +271,4 @@ class Duration:
             if quantity
         ]
         return f"Duration({', '.join(fields)})"
+
